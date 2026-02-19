@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Proprietary docs
+*.pdf
+*.pptx
+*.docx
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code
+.claude/

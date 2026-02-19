@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temenos Corporate &amp; Commercial Lending</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Work Sans', 'Skeena', 'Segoe UI', sans-serif;
+    color: #2d2d2d; background: #fff;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Brand Colors ── */
+  :root {
+    --warm-blue: #293276;
+    --light-blue: #C9D9F2;
+    --violet: #8246af;
+    --green: #5cb8b2;
+    --blue-10: rgba(41,50,118,.08);
+    --blue-20: rgba(41,50,118,.15);
+    --violet-10: rgba(130,70,175,.1);
+    --green-10: rgba(92,184,178,.1);
+  }
+
+  /* ── Layout Shell ── */
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 56px; flex-shrink: 0;
+    background: var(--warm-blue); color: #fff;
+  }
+  .topbar .logo {
+    font-size: 1.25rem; font-weight: 600; letter-spacing: .02em;
+  }
+  .topbar .tagline {
+    font-size: .8rem; font-weight: 400; color: var(--light-blue);
+    letter-spacing: .04em;
+  }
+  .topbar .step-counter {
+    font-size: .82rem; color: var(--light-blue); font-weight: 500;
+  }
+
+  /* ── Slide Container ── */
+  .slides-viewport {
+    flex: 1; position: relative; overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .45s ease, transform .45s ease;
+    transform: translateX(40px);
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: auto;
+    transform: translateX(0);
+  }
+  .slide.exit-left {
+    opacity: 0; transform: translateX(-40px);
+  }
+  .slide-inner {
+    width: 100%; max-width: 1100px;
+    padding: 2.5rem 3rem;
+  }
+
+  /* ── Growth Curve (SVG decorative) ── */
+  .curve-deco {
+    position: absolute; top: 0; left: 0; width: 340px; height: 340px;
+    opacity: .04; pointer-events: none; z-index: 0;
+  }
+  .slide-inner { position: relative; z-index: 1; }
+
+  /* ── Nav Arrows ── */
+  .nav-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    z-index: 10; width: 48px; height: 48px;
+    border-radius: 50%; border: 2px solid var(--warm-blue);
+    background: #fff; color: var(--warm-blue);
+    font-size: 1.2rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s, box-shadow .2s;
+    box-shadow: 0 2px 8px rgba(41,50,118,.1);
+  }
+  .nav-arrow:hover { background: var(--warm-blue); color: #fff; }
+  .nav-arrow.prev { left: 1.25rem; }
+  .nav-arrow.next { right: 1.25rem; }
+  .nav-arrow:disabled { opacity: .25; cursor: default; pointer-events: none; }
+
+  /* ── Journey Bar ── */
+  .journey-bar {
+    flex-shrink: 0; background: #fff;
+    border-top: 1px solid #e8e8ee;
+    padding: .75rem 2rem;
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto;
+  }
+  .journey-node {
+    display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; padding: .25rem .5rem; position: relative;
+    flex-shrink: 0; min-width: 90px;
+    transition: transform .15s;
+  }
+  .journey-node:hover { transform: translateY(-2px); }
+  .journey-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid #ccc; background: #fff;
+    transition: all .25s; margin-bottom: .35rem;
+  }
+  .journey-node.visited .journey-dot { border-color: var(--green); background: var(--green); }
+  .journey-node.active .journey-dot {
+    border-color: var(--warm-blue); background: var(--warm-blue);
+    box-shadow: 0 0 0 4px rgba(41,50,118,.15);
+    width: 16px; height: 16px;
+  }
+  .journey-label {
+    font-size: .68rem; font-weight: 500; color: #999;
+    text-align: center; line-height: 1.2; max-width: 100px;
+    transition: color .2s;
+  }
+  .journey-node.active .journey-label { color: var(--warm-blue); font-weight: 600; }
+  .journey-node.visited .journey-label { color: #555; }
+  .journey-connector {
+    flex: 1; height: 2px; background: #ddd;
+    min-width: 20px; margin: 0 -2px;
+    align-self: flex-start; margin-top: 7px;
+    position: relative;
+  }
+  .journey-connector.done { background: var(--green); }
+
+  /* ── Section Tag ── */
+  .section-tag {
+    display: inline-block; font-size: .7rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .12em;
+    color: var(--violet); margin-bottom: .5rem;
+    padding: .2rem .6rem; border-radius: 4px;
+    background: var(--violet-10);
+  }
+
+  /* ── Typography ── */
+  h2 {
+    font-size: 2rem; font-weight: 700; color: var(--warm-blue);
+    margin-bottom: .75rem; line-height: 1.2;
+  }
+  h3 { font-size: 1.05rem; font-weight: 600; color: var(--warm-blue); margin-bottom: .4rem; }
+  .subtitle {
+    font-size: 1rem; color: #666; max-width: 700px;
+    margin-bottom: 2rem; font-weight: 300;
+  }
+
+  /* ── Hero Slide ── */
+  .hero-content { text-align: center; }
+  .hero-content h1 {
+    font-size: 3rem; font-weight: 700; color: var(--warm-blue);
+    line-height: 1.1; margin-bottom: 1rem;
+  }
+  .hero-content h1 .accent { color: var(--violet); }
+  .hero-content .lead {
+    font-size: 1.15rem; color: #555; max-width: 680px;
+    margin: 0 auto 2rem; font-weight: 300; line-height: 1.7;
+  }
+  .badge-row { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+  .badge {
+    background: var(--blue-10); border: 1px solid var(--blue-20);
+    color: var(--warm-blue); padding: .4rem 1.1rem; border-radius: 20px;
+    font-size: .82rem; font-weight: 600;
+  }
+  .hero-tagline {
+    margin-top: 2.5rem; font-size: .85rem; color: var(--green);
+    font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  /* ── Challenges Grid ── */
+  .challenges-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    border: 1px solid #e0e2ec; border-radius: 10px; overflow: hidden;
+  }
+  .col-header {
+    padding: .85rem 1.25rem; font-weight: 600; font-size: .82rem;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .col-header.challenge { background: rgba(130,70,175,.08); color: var(--violet); }
+  .col-header.response { background: rgba(92,184,178,.08); color: #3a8f8a; }
+  .cell {
+    padding: .85rem 1.25rem; border-top: 1px solid #f0f0f5;
+    display: flex; align-items: center; gap: .65rem;
+    font-size: .9rem;
+  }
+  .cell .icon {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 700;
+  }
+  .cell.challenge .icon { background: var(--violet-10); color: var(--violet); }
+  .cell.response .icon { background: var(--green-10); color: var(--green); }
+
+  /* ── Lifecycle ── */
+  .lifecycle-flow {
+    display: flex; gap: 2px; margin-bottom: 1.5rem;
+  }
+  .lc-step {
+    flex: 1; text-align: center; padding: 1.1rem .5rem .9rem;
+    background: var(--blue-10); position: relative;
+    border-radius: 0;
+  }
+  .lc-step:first-child { border-radius: 8px 0 0 8px; }
+  .lc-step:last-child { border-radius: 0 8px 8px 0; }
+  .lc-step .num {
+    display: inline-block; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--warm-blue); color: #fff;
+    font-size: .72rem; font-weight: 700; line-height: 24px;
+    margin-bottom: .4rem;
+  }
+  .lc-step .title { font-size: .75rem; font-weight: 600; color: var(--warm-blue); display: block; }
+  .lc-step .role { font-size: .65rem; color: #888; display: block; margin-top: .15rem; }
+  .office-labels { display: flex; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .office-label { padding: .25rem .65rem; border-radius: 5px; font-size: .72rem; font-weight: 600; }
+  .office-label.front { background: var(--blue-10); color: var(--warm-blue); }
+  .office-label.middle { background: var(--violet-10); color: var(--violet); }
+  .office-label.back { background: var(--green-10); color: #3a8f8a; }
+  .callout-problem {
+    background: var(--violet-10); border-left: 4px solid var(--violet);
+    padding: .85rem 1.25rem; border-radius: 0 8px 8px 0;
+    font-size: .9rem; color: #5a3278; margin-bottom: .75rem;
+  }
+  .callout-solution {
+    background: var(--green-10); border-left: 4px solid var(--green);
+    padding: .85rem 1.25rem; border-radius: 0 8px 8px 0;
+    font-size: .9rem; color: #2e7a75;
+  }
+
+  /* ── Icon Cards ── */
+  .icon-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .icon-card {
+    background: #fff; border: 1px solid #e4e6f0; border-radius: 10px;
+    padding: 1.25rem; transition: box-shadow .2s, transform .15s;
+  }
+  .icon-card:hover { box-shadow: 0 4px 16px rgba(41,50,118,.08); transform: translateY(-2px); }
+  .icon-card .ic {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--violet-10); color: var(--violet);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin-bottom: .6rem;
+  }
+  .icon-card h3 { font-size: .92rem; }
+  .icon-card p { font-size: .82rem; color: #666; line-height: 1.5; }
+
+  .callout-dark {
+    background: var(--warm-blue); color: #fff;
+    padding: 1.25rem 1.5rem; border-radius: 10px;
+    font-size: .95rem; line-height: 1.6; font-weight: 300;
+  }
+
+  /* ── Product Cards ── */
+  .product-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .product-card {
+    border: 1px solid #e4e6f0; border-radius: 10px;
+    padding: 1.25rem; position: relative; overflow: hidden;
+    transition: box-shadow .2s, transform .15s;
+  }
+  .product-card:hover { box-shadow: 0 4px 16px rgba(41,50,118,.08); transform: translateY(-2px); }
+  .product-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--warm-blue), var(--violet));
+  }
+  .product-card .pnum {
+    display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--warm-blue); color: #fff;
+    font-size: .75rem; font-weight: 700; line-height: 26px;
+    text-align: center; margin-bottom: .6rem;
+  }
+  .product-card h3 { font-size: .92rem; }
+  .product-card p { font-size: .82rem; color: #666; line-height: 1.5; }
+
+  /* ── Func Grid ── */
+  .func-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .func-card {
+    border: 1px solid #e4e6f0; border-radius: 10px;
+    padding: 1.15rem; background: #fff; transition: box-shadow .2s;
+  }
+  .func-card:hover { box-shadow: 0 4px 16px rgba(41,50,118,.08); }
+  .func-card .fi {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--blue-10); color: var(--warm-blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .95rem; margin-bottom: .5rem;
+  }
+  .func-card h3 { font-size: .88rem; }
+  .func-card p { font-size: .8rem; color: #666; line-height: 1.5; }
+
+  /* ── Unified ── */
+  .unified-box {
+    background: #f7f8fc; border: 1px solid #e4e6f0; border-radius: 10px;
+    padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .seg-row { display: flex; gap: 2px; margin-bottom: 1.25rem; }
+  .seg {
+    flex: 1; padding: .8rem; text-align: center; font-weight: 600; font-size: .88rem;
+  }
+  .seg:nth-child(1) { background: var(--light-blue); color: var(--warm-blue); border-radius: 8px 0 0 8px; }
+  .seg:nth-child(2) { background: rgba(130,70,175,.15); color: var(--violet); }
+  .seg:nth-child(3) { background: rgba(92,184,178,.15); color: #2e7a75; border-radius: 0 8px 8px 0; }
+  .cap-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: .6rem; margin-bottom: 1.25rem;
+  }
+  .cap-item {
+    background: #fff; border: 1px solid #e0e2ec; border-radius: 6px;
+    padding: .55rem .85rem; font-size: .82rem; color: #333;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .cap-item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warm-blue); flex-shrink: 0; }
+  .deploy-row {
+    display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center;
+    padding-top: .85rem; border-top: 1px solid #e0e2ec;
+  }
+  .dbadge {
+    background: var(--warm-blue); color: #fff; padding: .3rem .85rem;
+    border-radius: 20px; font-size: .72rem; font-weight: 600;
+  }
+  .highlights { display: grid; gap: .75rem; }
+  .hl-item {
+    display: flex; align-items: flex-start; gap: .85rem;
+    background: #fff; border: 1px solid #e4e6f0; border-radius: 8px;
+    padding: .85rem 1.15rem;
+  }
+  .hl-item .hn {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--warm-blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .78rem;
+  }
+  .hl-item p { font-size: .85rem; color: #444; }
+
+  /* ── Customer Cards ── */
+  .customer-tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
+  .ctab {
+    padding: .5rem 1.25rem; border-radius: 8px; font-size: .85rem;
+    font-weight: 600; cursor: pointer; border: 2px solid #e0e2ec;
+    background: #fff; color: #888; transition: all .2s;
+  }
+  .ctab.active { border-color: var(--warm-blue); color: var(--warm-blue); background: var(--blue-10); }
+  .ctab:hover:not(.active) { border-color: #bbb; color: #555; }
+  .customer-panel { display: none; }
+  .customer-panel.active { display: block; }
+  .cp-header {
+    display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.25rem;
+    padding-bottom: 1rem; border-bottom: 1px solid #e8e8ee;
+  }
+  .cp-header .cp-badge {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: var(--warm-blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 700; flex-shrink: 0;
+  }
+  .cp-header h3 { font-size: 1.2rem; color: var(--warm-blue); margin-bottom: .15rem; }
+  .cp-header .hq { font-size: .82rem; color: #888; }
+  .cp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.25rem; }
+  .cp-cols h4 {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--violet); margin-bottom: .4rem; font-weight: 600;
+  }
+  .cp-cols p, .cp-cols li { font-size: .85rem; color: #555; line-height: 1.55; }
+  .cp-cols ul { list-style: none; }
+  .cp-cols ul li { padding-left: 1em; position: relative; margin-bottom: .2rem; }
+  .cp-cols ul li::before {
+    content: ''; position: absolute; left: 0; top: .55em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--warm-blue);
+  }
+  .cp-quote {
+    background: var(--blue-10); border-left: 3px solid var(--warm-blue);
+    padding: 1rem 1.25rem; border-radius: 0 8px 8px 0;
+  }
+  .cp-quote p { font-style: italic; font-size: .88rem; color: #444; line-height: 1.6; }
+  .cp-quote .author {
+    font-style: normal; font-weight: 600; color: var(--warm-blue);
+    margin-top: .4rem; font-size: .78rem;
+  }
+  .cp-quote + .cp-quote { margin-top: .75rem; }
+
+  /* ── Demo Launch ── */
+  .demo-launch {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 4rem 2rem;
+    background: linear-gradient(135deg, var(--blue-10) 0%, rgba(130,70,175,.06) 100%);
+    border: 1px solid #e4e6f0; border-radius: 16px;
+  }
+  .demo-launch .dl-icon {
+    width: 72px; height: 72px; border-radius: 18px;
+    background: var(--warm-blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin-bottom: 1.5rem;
+  }
+  .demo-launch h3 { font-size: 1.2rem; margin-bottom: .4rem; }
+  .demo-launch p { font-size: .95rem; color: #666; max-width: 480px; margin-bottom: 2rem; font-weight: 300; line-height: 1.6; }
+  .demo-launch .dl-btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--warm-blue); color: #fff;
+    padding: .8rem 2rem; border-radius: 10px;
+    font-size: .95rem; font-weight: 600; text-decoration: none;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(41,50,118,.2);
+    cursor: pointer; border: none; font-family: inherit;
+  }
+  .demo-launch .dl-btn:hover { background: #1e2660; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(41,50,118,.3); }
+  .demo-launch .dl-note { margin-top: 1rem; font-size: .75rem; color: #999; }
+
+  /* ── RAG Learn More Button ── */
+  .rag-btn {
+    display: inline-flex; align-items: center; gap: .35rem;
+    background: none; border: 1.5px solid var(--violet);
+    color: var(--violet); padding: .3rem .8rem; border-radius: 6px;
+    font-size: .75rem; font-weight: 600; cursor: pointer;
+    transition: all .2s; font-family: inherit; margin-top: .75rem;
+  }
+  .rag-btn:hover { background: var(--violet); color: #fff; }
+  .rag-btn .rag-icon { font-size: .85rem; }
+
+  /* ── RAG Modal ── */
+  .rag-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(41,50,118,.3); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .rag-overlay.open { display: flex; }
+  .rag-modal {
+    background: #fff; border-radius: 14px; width: 94%; max-width: 920px;
+    max-height: 85vh; display: flex; flex-direction: column;
+    box-shadow: 0 20px 60px rgba(41,50,118,.2);
+    animation: ragIn .25s ease;
+  }
+  @keyframes ragIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .rag-modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid #eee;
+  }
+  .rag-modal-head h3 { font-size: 1.05rem; color: var(--warm-blue); }
+  .rag-modal-head .rag-close {
+    background: none; border: none; font-size: 1.3rem; color: #999;
+    cursor: pointer; padding: 4px; line-height: 1;
+  }
+  .rag-modal-head .rag-close:hover { color: #333; }
+  .rag-modal-body {
+    padding: 1.5rem; overflow-y: auto; flex: 1;
+    font-size: .9rem; color: #444; line-height: 1.7;
+  }
+  .rag-modal-foot {
+    padding: .6rem 1.5rem; border-top: 1px solid #eee;
+    font-size: .7rem; color: #bbb; text-align: right;
+
+  /* ── Detail Panel Visual Styles ── */
+  .d-tagline { font-size: .88rem; color: #555; margin-bottom: 1.25rem; line-height: 1.5; max-width: 700px; }
+  .d-flow { display: flex; align-items: center; gap: 0; margin-bottom: 1.5rem; background: var(--blue-10); border-radius: 10px; padding: .75rem .5rem; }
+  .d-flow-step {
+    flex: 1; text-align: center; padding: .6rem .3rem;
+  }
+  .d-flow-step .d-flow-icon {
+    width: 38px; height: 38px; border-radius: 10px; margin: 0 auto .4rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; background: var(--warm-blue); color: #fff;
+  }
+  .d-flow-step .d-flow-label { font-size: .72rem; font-weight: 600; color: var(--warm-blue); line-height: 1.2; }
+  .d-flow-arrow { flex-shrink: 0; color: var(--warm-blue); font-size: .9rem; opacity: .4; }
+  .d-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+  .d-card {
+    background: #fff; border: 1px solid #e4e6f0; border-radius: 10px;
+    padding: 1rem; text-align: center; transition: box-shadow .2s, transform .15s;
+  }
+  .d-card:hover { box-shadow: 0 4px 14px rgba(41,50,118,.08); transform: translateY(-2px); }
+  .d-card .d-ic {
+    width: 44px; height: 44px; border-radius: 12px; margin: 0 auto .6rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+  .d-card .d-ic.blue { background: var(--blue-10); color: var(--warm-blue); }
+  .d-card .d-ic.violet { background: var(--violet-10); color: var(--violet); }
+  .d-card .d-ic.green { background: var(--green-10); color: var(--green); }
+  .d-card h4 { font-size: .8rem; font-weight: 600; color: var(--warm-blue); margin-bottom: .3rem; }
+  .d-card p { font-size: .72rem; color: #777; line-height: 1.4; }
+  .d-benefit {
+    display: flex; align-items: center; gap: .75rem;
+    background: var(--green-10); border-radius: 8px; padding: .75rem 1rem;
+  }
+  .d-benefit .d-ben-ic {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--green); color: #fff; display: flex; align-items: center;
+    justify-content: center; font-size: 1.1rem;
+  }
+  .d-benefit p { font-size: .78rem; color: #2e7a75; line-height: 1.5; margin: 0; }
+  .d-diagram {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1rem; margin-bottom: 1.5rem; padding: 1rem;
+    background: var(--blue-10); border-radius: 10px;
+  }
+  .d-entity {
+    text-align: center; padding: .6rem .8rem; border-radius: 8px;
+    border: 2px solid; min-width: 90px;
+  }
+  .d-entity .d-ent-ic { font-size: 1.4rem; margin-bottom: .2rem; }
+  .d-entity .d-ent-label { font-size: .7rem; font-weight: 600; line-height: 1.2; }
+  .d-entity.borrower { border-color: var(--violet); background: rgba(130,70,175,.06); color: var(--violet); }
+  .d-entity.agent { border-color: var(--warm-blue); background: rgba(41,50,118,.08); color: var(--warm-blue); }
+  .d-entity.participant { border-color: var(--green); background: rgba(92,184,178,.06); color: #2e7a75; }
+  .d-conn { font-size: .8rem; color: var(--warm-blue); opacity: .5; }
+  .d-participants { display: flex; flex-direction: column; gap: .4rem; }
+  @media(max-width:700px) {
+    .d-grid { grid-template-columns: 1fr 1fr; }
+    .d-flow { flex-wrap: wrap; }
+    .d-diagram { flex-wrap: wrap; }
+  }
+  @media(max-width:500px) {
+    .d-grid { grid-template-columns: 1fr; }
+  }
+  }
+
+  /* ── Footer Slide ── */
+  .footer-content { text-align: center; }
+  .footer-content .brand { font-size: 2.5rem; font-weight: 700; color: var(--warm-blue); }
+  .footer-content .tag {
+    font-size: 1.1rem; color: var(--violet); font-weight: 500;
+    margin: .5rem 0 1.5rem; letter-spacing: .04em;
+  }
+  .footer-content a {
+    color: var(--warm-blue); text-decoration: none; font-weight: 500;
+    border-bottom: 1px solid var(--light-blue);
+    transition: border-color .2s;
+  }
+  .footer-content a:hover { border-color: var(--warm-blue); }
+
+  /* ── PDF Download Button ── */
+  .pdf-download-btn {
+    display: inline-flex; align-items: center; gap: .6rem;
+    background: var(--warm-blue); color: #fff;
+    padding: .9rem 2.2rem; border-radius: 10px;
+    font-size: 1rem; font-weight: 600; text-decoration: none;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(41,50,118,.2);
+    cursor: pointer; border: none; font-family: inherit;
+    margin: 1rem 0;
+  }
+  .pdf-download-btn:hover { background: #1e2660; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(41,50,118,.3); }
+  .pdf-download-btn:active { transform: translateY(0); }
+  .pdf-download-btn:disabled {
+    opacity: .6; cursor: not-allowed; transform: none;
+  }
+  .pdf-icon { font-size: 1.1rem; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .slide-inner { padding: 2rem 1.5rem; }
+    .hero-content h1 { font-size: 2.2rem; }
+    .challenges-grid { grid-template-columns: 1fr; }
+    .col-header.response { border-top: 2px solid #e0e2ec; }
+    .lifecycle-flow { flex-wrap: wrap; }
+    .lc-step { min-width: 100px; flex: 0 0 calc(33.3% - 2px); }
+    .lc-step:first-child, .lc-step:last-child { border-radius: 0; }
+    .cp-cols { grid-template-columns: 1fr; }
+    .nav-arrow { width: 40px; height: 40px; font-size: 1rem; }
+    .nav-arrow.prev { left: .5rem; }
+    .nav-arrow.next { right: .5rem; }
+    .seg-row { flex-direction: column; }
+    .seg { border-radius: 0 !important; }
+  }
+  @media (max-width: 600px) {
+    .topbar { padding: 0 1rem; }
+    .topbar .tagline { display: none; }
+    .slide-inner { padding: 1.5rem 1rem; }
+    .hero-content h1 { font-size: 1.7rem; }
+    h2 { font-size: 1.5rem; }
+    .journey-bar { padding: .5rem .75rem; }
+    .journey-node { min-width: 60px; }
+    .journey-label { font-size: .6rem; }
+    .lifecycle-flow { flex-direction: column; gap: 1px; }
+    .lc-step { flex: auto; }
+    .customer-tabs { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── Top Bar ── -->
+  <div class="topbar">
+    <div>
+      <span class="logo">temenos</span>
+      <span class="tagline" style="margin-left:1rem;">Leading Banking Forward</span>
+    </div>
+    <span class="step-counter" id="stepCounter">1 / 10</span>
+  </div>
+
+  <!-- ── Slides Viewport ── -->
+  <div class="slides-viewport" id="viewport">
+
+    <!-- Growth Curve SVG (decorative) -->
+    <svg class="curve-deco" viewBox="0 0 340 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 340 C0 340 10 320 20 280 C40 200 80 80 160 30 C220 -5 300 -10 340 0" stroke="#293276" stroke-width="6" fill="none"/>
+    </svg>
+
+    <!-- Nav Arrows -->
+    <button class="nav-arrow prev" id="prevBtn" onclick="go(-1)" aria-label="Previous">&larr;</button>
+    <button class="nav-arrow next" id="nextBtn" onclick="go(1)" aria-label="Next">&rarr;</button>
+
+    <!-- ═══ SLIDE 0: Hero ═══ -->
+    <div class="slide active" data-slide="0">
+      <div class="slide-inner hero-content">
+        <span class="section-tag">Temenos for Corporate Banking</span>
+        <h1>Corporate &amp; Commercial<br><span class="accent">Lending</span></h1>
+        <p class="lead">Modernizing lending by unifying loan servicing, automating the full lifecycle, and standardizing processes across bilateral, syndicated, and multi-product loans. Streamlining operations, reducing costs, and enabling growth.</p>
+        <div class="badge-row">
+          <span class="badge">Bilateral</span>
+          <span class="badge">Syndicated</span>
+          <span class="badge">Club Loans</span>
+          <span class="badge">Multi-Product</span>
+        </div>
+        <div class="hero-tagline">Leading Banking Forward</div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 1: Challenges ═══ -->
+    <div class="slide" data-slide="1">
+      <div class="slide-inner">
+        <span class="section-tag">Market Landscape</span>
+        <h2>Market challenges and how Temenos delivers</h2>
+        <p class="subtitle">Six critical challenges facing banks today, and how our lending solution responds.</p>
+        <div class="challenges-grid">
+          <div class="col-header challenge">Challenges facing banks today</div>
+          <div class="col-header response">Our lending solution and response</div>
+          <div class="cell challenge"><span class="icon">1</span><span>Fragmented systems &amp; manual processes</span></div>
+          <div class="cell response"><span class="icon">&#10003;</span><span>Standardized products and processes</span></div>
+          <div class="cell challenge"><span class="icon">2</span><span>Inaccurate, untimely data</span></div>
+          <div class="cell response"><span class="icon">&#10003;</span><span>Unified, real-time data</span></div>
+          <div class="cell challenge"><span class="icon">3</span><span>High reconciliation overhead and low automation</span></div>
+          <div class="cell response"><span class="icon">&#10003;</span><span>Automation and straight-through processing (STP)</span></div>
+          <div class="cell challenge"><span class="icon">4</span><span>Limited portfolio insights</span></div>
+          <div class="cell response"><span class="icon">&#10003;</span><span>Portfolio-wide visibility and insights</span></div>
+          <div class="cell challenge"><span class="icon">5</span><span>Slower time-to-market and cash flow</span></div>
+          <div class="cell response"><span class="icon">&#10003;</span><span>Faster approvals and time-to-market</span></div>
+          <div class="cell challenge"><span class="icon">6</span><span>High costs &amp; poor customer experiences</span></div>
+          <div class="cell response"><span class="icon">&#10003;</span><span>Optimized pricing and balance sheet use</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 2: Lifecycle ═══ -->
+    <div class="slide" data-slide="2">
+      <div class="slide-inner">
+        <span class="section-tag">The Problem</span>
+        <h2>The inefficient corporate lending lifecycle</h2>
+        <p class="subtitle">Disconnected steps, multiple stakeholders, and fragmented systems create friction across the process.</p>
+        <div class="office-labels">
+          <span class="office-label front">Front Office</span>
+          <span class="office-label middle">Middle Office</span>
+          <span class="office-label back">Back Office</span>
+        </div>
+        <div class="lifecycle-flow">
+          <div class="lc-step"><span class="num">1</span><span class="title">Information Gathering</span><span class="role">RM &amp; Customer</span></div>
+          <div class="lc-step"><span class="num">2</span><span class="title">Underwriting</span><span class="role">Deal Team, Credit Analyst</span></div>
+          <div class="lc-step"><span class="num">3</span><span class="title">Approval</span><span class="role">Portfolio Manager</span></div>
+          <div class="lc-step"><span class="num">4</span><span class="title">Document Preparation</span><span class="role">Document Preparer</span></div>
+          <div class="lc-step"><span class="num">5</span><span class="title">Loan Closing</span><span class="role">RM &amp; Customer</span></div>
+          <div class="lc-step"><span class="num">6</span><span class="title">Funding</span><span class="role">Funding Analyst</span></div>
+          <div class="lc-step"><span class="num">7</span><span class="title">Loan Servicing</span><span class="role">Processor, Accounting</span></div>
+        </div>
+        <div class="callout-problem">Disconnected processes, manual steps and fragmented systems create friction that increase costs, raise risk and slow growth.</div>
+        <div class="callout-solution">We transform this lifecycle by fixing back-office inefficiencies that cascade through, enabling seamless front-to-back value.</div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 3: Back Office ═══ -->
+    <div class="slide" data-slide="3">
+      <div class="slide-inner">
+        <span class="section-tag">The Fix</span>
+        <h2>Fixing back office inefficiencies for front-to-back gains</h2>
+        <p class="subtitle">Five key improvements that cascade from back office through the entire lending operation.</p>
+        <button class="rag-btn" onclick="showDetail('backoffice')"><span class="rag-icon">&#9672;</span> Learn more about automation</button>
+        <div class="icon-cards" style="margin-top:1rem;">
+          <div class="icon-card">
+            <div class="ic">&#9881;</div>
+            <h3>Data reconciliation</h3>
+            <p>Eliminate data duplication and ensure real-time reconciliation across all systems.</p>
+          </div>
+          <div class="icon-card">
+            <div class="ic">&#9670;</div>
+            <h3>Process standardization</h3>
+            <p>Streamline and standardize fragmented processes for consistent operations.</p>
+          </div>
+          <div class="icon-card">
+            <div class="ic">&#9741;</div>
+            <h3>Open API connectivity</h3>
+            <p>Connect multiple and disparate systems by utilizing open APIs for seamless integration.</p>
+          </div>
+          <div class="icon-card">
+            <div class="ic">&#9673;</div>
+            <h3>Real-time monitoring</h3>
+            <p>Enable real-time portfolio monitoring and insights for proactive decision-making.</p>
+          </div>
+          <div class="icon-card">
+            <div class="ic">&#9889;</div>
+            <h3>Higher automation</h3>
+            <p>Drive higher automation to reduce manual effort and streamline processing across operations.</p>
+          </div>
+        </div>
+        <div class="callout-dark">A stronger, automated back office enables faster, more efficient operations across the front and middle office, delivering a seamless lending experience.</div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 4: Products ═══ -->
+    <div class="slide" data-slide="4">
+      <div class="slide-inner">
+        <span class="section-tag">Solution Deep Dive</span>
+        <h2>Temenos corporate and commercial lending</h2>
+        <p class="subtitle">Our solution streamlines operations, reduces costs, and enables growth delivering faster time-to-market, efficiency, and stronger client relationships.</p>
+        <button class="rag-btn" onclick="showDetail('bilateral')"><span class="rag-icon">&#9672;</span> Learn more about bilateral lending</button>
+        <button class="rag-btn" style="margin-left:.5rem;" onclick="showDetail('syndicated')"><span class="rag-icon">&#9672;</span> Learn more about syndicated loans</button>
+        <div class="product-cards" style="margin-top:1rem;">
+          <div class="product-card">
+            <span class="pnum">1</span>
+            <h3>Bilateral loans</h3>
+            <p>Lending agreement between a single lender and a borrower, tailored to meet the borrower's specific needs.</p>
+          </div>
+          <div class="product-card">
+            <span class="pnum">2</span>
+            <h3>Borrowing base facility</h3>
+            <p>Loans secured by a pool of company assets to fund working capital and growth.</p>
+          </div>
+          <div class="product-card">
+            <span class="pnum">3</span>
+            <h3>Portfolio allocation</h3>
+            <p>Distribute a loan across different branches, departments, or subsidiaries to optimize risk, and share income.</p>
+          </div>
+          <div class="product-card">
+            <span class="pnum">4</span>
+            <h3>Club / syndicated loans</h3>
+            <p>Multiple lenders collaborate and participate in a single loan agreement to share risk and returns.</p>
+          </div>
+          <div class="product-card">
+            <span class="pnum">5</span>
+            <h3>Secondary loan trading</h3>
+            <p>Buying and selling of loan participation in the secondary market, providing much needed liquidity.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 5: Functionality ═══ -->
+    <div class="slide" data-slide="5">
+      <div class="slide-inner">
+        <span class="section-tag">Capabilities</span>
+        <h2>Functionality overview</h2>
+        <p class="subtitle">Comprehensive lending capabilities across the entire loan lifecycle.</p>
+        <button class="rag-btn" onclick="showDetail('pricing')"><span class="rag-icon">&#9672;</span> Learn more about pricing and funding</button>
+        <button class="rag-btn" style="margin-left:.5rem;" onclick="showDetail('covenants')"><span class="rag-icon">&#9672;</span> Learn more about covenants and limits</button>
+        <div class="func-grid" style="margin-top:1rem;">
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Treasury funding</h3><p>Automated creation of treasury funding records within each loan, with separated funding costs and automated break cost calculations for each prepayment.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Pricing</h3><p>Standardized and enhanced pricing through pricing grids. Providing arrangement and facility frameworks based off multiple bank specific criteria e.g. risk ratings, borrowers and financial ratios.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Limits</h3><p>Full corporate limits, as well as transaction specific commitment and availability schedules, sub limit management (product, currency, borrower) and limit-based pricing.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Covenants and conditions</h3><p>Covenants and conditions libraries with automated lifecycle diary management and past due tracking.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Product offerings</h3><p>3 distinct levels: Deal, Facility and Arrangement. Multiple facility types including Term, Revolver, Multi Option all with multi currency functionality.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Syndicated loan servicing</h3><p>Administrative agent role for multi lender support with primary origination and share transfer functionality. Support for risk and sub participations.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Bank roles</h3><p>Bilateral Lender, Syndicated Agent, Participant, Agent &amp; Participant, Risk Participant and Sub Participant.</p></div>
+          <div class="func-card"><div class="fi">&#9733;</div><h3>Lifecycle activities</h3><p>Drawdowns, Rate Fixings, FX Settings, Rollovers, Repayments, Fee Payments, Interest Payments, Prepayments, Cancellations and Amendments.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 6: Unified ═══ -->
+    <div class="slide" data-slide="6">
+      <div class="slide-inner">
+        <span class="section-tag">Platform</span>
+        <h2>A unified lending solution</h2>
+        <p class="subtitle">A single servicing platform across loan portfolios, entities and geographies.</p>
+        <button class="rag-btn" onclick="showDetail('platform')"><span class="rag-icon">&#9672;</span> Learn more about platform and deployment</button>
+        <div class="unified-box" style="margin-top:1rem;">
+          <div class="seg-row">
+            <div class="seg">SME</div>
+            <div class="seg">Bilateral</div>
+            <div class="seg">Corporate | Club | Syndicated</div>
+          </div>
+          <div class="cap-grid">
+            <div class="cap-item"><span class="dot"></span>Limits and Collateral</div>
+            <div class="cap-item"><span class="dot"></span>Lifecycle, Workflows and Events</div>
+            <div class="cap-item"><span class="dot"></span>Embedded Analytics and Dashboards</div>
+            <div class="cap-item"><span class="dot"></span>Commitment &amp; Availability Schedules</div>
+            <div class="cap-item"><span class="dot"></span>Multi-level Agreement Structures</div>
+            <div class="cap-item"><span class="dot"></span>Covenants and Conditions</div>
+            <div class="cap-item"><span class="dot"></span>Pricing Grids</div>
+            <div class="cap-item"><span class="dot"></span>Syndication, Secondary Trade Settlement</div>
+            <div class="cap-item"><span class="dot"></span>Borrower ESG Data Tracking</div>
+            <div class="cap-item"><span class="dot"></span>Treasury Funding</div>
+          </div>
+          <div class="deploy-row">
+            <span class="dbadge">Cloud Native</span>
+            <span class="dbadge">SaaS</span>
+            <span class="dbadge">Cloud</span>
+            <span class="dbadge">On-prem</span>
+            <span class="dbadge">Partner Ecosystem</span>
+            <span class="dbadge">APIs</span>
+          </div>
+        </div>
+        <h3 style="margin-bottom:.75rem; font-size:.95rem;">Solution highlights</h3>
+        <div class="highlights">
+          <div class="hl-item"><span class="hn">1</span><p><strong>One-stop solution:</strong> from simple bilateral loans to complex corporate lending structures</p></div>
+          <div class="hl-item"><span class="hn">2</span><p><strong>Multi-everything:</strong> multi-customer, multi-lender, multi-currency, multi-product, multi-level agreement and multi-national</p></div>
+          <div class="hl-item"><span class="hn">3</span><p><strong>Flexible pricing:</strong> flexible and automated conditional pricing with reusable lending capabilities</p></div>
+          <div class="hl-item"><span class="hn">4</span><p><strong>Automated lifecycle:</strong> automated loan servicing lifecycle with standardized processes across lending lines</p></div>
+          <div class="hl-item"><span class="hn">5</span><p><strong>Intuitive experience:</strong> intuitive user screens, dashboards, workflows and standardized business reporting</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 7: Customer Success ═══ -->
+    <div class="slide" data-slide="7">
+      <div class="slide-inner">
+        <span class="section-tag">Customer Success Stories</span>
+        <h2>Proven results across USA, Europe and MEA</h2>
+        <p class="subtitle">Leading financial institutions trust Temenos to modernize their lending operations.</p>
+
+        <div class="customer-tabs">
+          <div class="ctab active" onclick="showCustomer(0)">AIB</div>
+          <div class="ctab" onclick="showCustomer(1)">Commerce Bank</div>
+          <div class="ctab" onclick="showCustomer(2)">Arab Energy Fund</div>
+        </div>
+
+        <!-- AIB -->
+        <div class="customer-panel active" data-cust="0">
+          <div class="cp-header">
+            <div class="cp-badge">AIB</div>
+            <div><h3>Allied Irish Bank (AIB)</h3><span class="hq">HQ: Dublin, Ireland</span></div>
+          </div>
+          <div class="cp-cols">
+            <div>
+              <h4>Background</h4>
+              <p>Largest bank in Ireland with 14K employees, 2.8M customers and $110 billion in assets. Replaced legacy core banking platform, starting with the business credit platform to improve digital lending services &mdash; the bank's largest IT program.</p>
+              <h4 style="margin-top:1rem;">Products</h4>
+              <ul><li>Temenos Core</li><li>Corporate &amp; Commercial Lending</li></ul>
+            </div>
+            <div>
+              <h4>Why Temenos</h4>
+              <ul>
+                <li>Market referenceability, functionality, flexible product capability, culture fit</li>
+                <li>Multi-credit product support inc. Bilateral, SME, Club Loans + Asset Finance</li>
+                <li>API architecture enabling consolidation of legacy systems into one platform</li>
+              </ul>
+              <h4 style="margin-top:1rem;">Why we won</h4>
+              <ul>
+                <li>Single lending platform, cloud-native, lower TCO</li>
+                <li>Ability to service using Irish, UK and US model bank</li>
+                <li>Corporate lending expertise and successful PoV</li>
+                <li>Increase operational efficiency, improve speed to market</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cp-quote">
+            <p>&ldquo;Referenceability was key for us. We wanted a product that was proven in a similar size bank in Ireland&hellip; we got that from talking to some of Temenos customers. They told us that Temenos really works with you&hellip; in a large program it's really important that you can be dependent on your vendor.&rdquo;</p>
+            <div class="author">&mdash; Paudie Bell, Head of Core Transformation</div>
+          </div>
+        </div>
+
+        <!-- Commerce Bank -->
+        <div class="customer-panel" data-cust="1">
+          <div class="cp-header">
+            <div class="cp-badge">CB</div>
+            <div><h3>Commerce Bank</h3><span class="hq">HQ: Kansas Missouri, US</span></div>
+          </div>
+          <div class="cp-cols">
+            <div>
+              <h4>Background</h4>
+              <p>&ldquo;Super-community&rdquo; bank, 42nd largest in the US, $34.5 billion in assets. Core modernization project to move legacy deposits platform to a modern, agile, open one. Lending and payments in flight. Core project migrated 2.5M customers &amp; 6.9M accounts, across 360+ product types.</p>
+              <h4 style="margin-top:1rem;">Products</h4>
+              <ul><li>Temenos Core</li><li>Country Model Bank</li><li>Temenos Payments</li><li>TJM &amp; LMS</li></ul>
+            </div>
+            <div>
+              <h4>Why Temenos</h4>
+              <ul>
+                <li>Modern solution with real-time features</li>
+                <li>Highly configurable and flexible</li>
+                <li>Progressive technology strategy with SaaS alongside on-premise</li>
+              </ul>
+              <h4 style="margin-top:1rem;">Why we won</h4>
+              <ul>
+                <li>Ability to service using US model bank</li>
+                <li>Increased operational efficiency</li>
+                <li>Enhanced ability to innovate and incorporate emerging technologies</li>
+                <li>Improved speed to market</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cp-quote">
+            <p>&ldquo;Our goal is to provide personal service and creative solutions that allow our customers to bank anytime, anywhere, on any channel. The digital transformation project with Temenos was vital to our evolution as we create and deliver banking services that help our customers plan for life's big changes, as well as handle any market demands along the way.&rdquo;</p>
+            <div class="author">&mdash; David Roller, Chief Information Officer</div>
+          </div>
+        </div>
+
+        <!-- Arab Energy Fund -->
+        <div class="customer-panel" data-cust="2">
+          <div class="cp-header">
+            <div class="cp-badge">AEF</div>
+            <div><h3>The Arab Energy Fund</h3><span class="hq">HQ: Riyadh, Saudi Arabia</span></div>
+          </div>
+          <div class="cp-cols">
+            <div>
+              <h4>Background</h4>
+              <p>Multilateral impact financial institution established in 1974 by the 10 Arab oil-exporting countries. Delivers financing, direct equity solutions &amp; advisory services to partners in 25 countries. Manages 130+ active facilities with USD $5.8 billion loan portfolio as of close of 2024.</p>
+              <h4 style="margin-top:1rem;">Products</h4>
+              <ul><li>Temenos Core</li><li>Corporate &amp; Commercial Lending</li></ul>
+            </div>
+            <div>
+              <h4>Why Temenos</h4>
+              <ul>
+                <li>Only provider that could support the full lifecycle of bilateral, club, and syndicated loans</li>
+                <li>Selection of Facilities Lending and Club Loan modules for automated disbursements, repayments, interest, and fees</li>
+                <li>High flexibility for complex facility structuring with tailored pricing</li>
+                <li>Supports connection with internal credit, risk, and limit systems</li>
+              </ul>
+              <h4 style="margin-top:1rem;">Why we won</h4>
+              <ul>
+                <li>Automated complex agency functions including fee management, pro-rata reconciliations, and covenant tracking</li>
+                <li>Enabled faster disbursement, multi-party servicing, and transparent borrower communication</li>
+                <li>Replaced manual processes with unified facility treatment</li>
+                <li>Positioned to adopt future innovations including payments, ESG-linked lending, SaaS, and AI</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cp-quote">
+            <p>&ldquo;This advancement will enhance our efficiency in providing superior lending offerings to our clients and streamline our agency operations.&rdquo;</p>
+            <div class="author">&mdash; Fahad Alshahrani, Chief Shared Services Officer</div>
+          </div>
+          <div class="cp-quote">
+            <p>&ldquo;Every year, we aim to do something new in the system, so we keep evolving. With Temenos, we have the platform and the partnership to do exactly that.&rdquo;</p>
+            <div class="author">&mdash; Mohammad Khatib, Director of IT Shared Services</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 8: Corporate Lending Demo ═══ -->
+    <div class="slide" data-slide="8">
+      <div class="slide-inner">
+        <span class="section-tag">Interactive</span>
+        <h2>Corporate Lending demo</h2>
+        <p class="subtitle">Explore the full Temenos Corporate Lending product model interactively.</p>
+        <div class="demo-launch">
+          <div class="dl-icon">&#9776;</div>
+          <h3>Temenos Transact Explorer</h3>
+          <p>Browse the corporate lending model interactively — bilateral loans, syndicated facilities, pricing grids, covenants, and lifecycle management.</p>
+          <a class="dl-btn" href="/transact-explorer-wa/#/home?ENQ%20CUSTOMER.SCV" target="_blank" rel="noopener">
+            Launch Transact Explorer &#8599;
+          </a>
+          <div class="dl-note">Auto-login as INPUTT &middot; Opens in a new window</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 9: Footer ═══ -->
+    <div class="slide" data-slide="9">
+      <div class="slide-inner footer-content">
+        <div class="brand">temenos</div>
+        <div class="tag">Leading Banking Forward</div>
+        <p style="color:#666; max-width:500px; margin:0 auto 2rem; font-weight:300;">Corporate &amp; Commercial Lending</p>
+        <button class="pdf-download-btn" onclick="downloadPDF()" id="pdfDownloadBtn">
+          <span class="pdf-icon">&#10515;</span>
+          Download PDF
+        </button>
+        <p style="margin-top:2rem;"><a href="https://www.temenos.com" target="_blank" rel="noopener">temenos.com</a></p>
+      </div>
+    </div>
+
+  </div><!-- /viewport -->
+
+  <!-- ── Journey Bar ── -->
+  <div class="journey-bar" id="journeyBar">
+    <div class="journey-node active" data-jn="0" onclick="goTo(0)"><div class="journey-dot"></div><span class="journey-label">Welcome</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="1" onclick="goTo(1)"><div class="journey-dot"></div><span class="journey-label">Challenges</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="2" onclick="goTo(2)"><div class="journey-dot"></div><span class="journey-label">Lifecycle</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="3" onclick="goTo(3)"><div class="journey-dot"></div><span class="journey-label">Back Office</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="4" onclick="goTo(4)"><div class="journey-dot"></div><span class="journey-label">Products</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="5" onclick="goTo(5)"><div class="journey-dot"></div><span class="journey-label">Functionality</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="6" onclick="goTo(6)"><div class="journey-dot"></div><span class="journey-label">Platform</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="7" onclick="goTo(7)"><div class="journey-dot"></div><span class="journey-label">Customers</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="8" onclick="goTo(8)"><div class="journey-dot"></div><span class="journey-label">Demo</span></div>
+    <div class="journey-connector"></div>
+    <div class="journey-node" data-jn="9" onclick="goTo(9)"><div class="journey-dot"></div><span class="journey-label">Finish</span></div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ── RAG Modal ── -->
+<div class="rag-overlay" id="ragOverlay" onclick="if(event.target===this)closeRAG()">
+  <div class="rag-modal">
+    <div class="rag-modal-head">
+      <h3 id="ragTitle">Details</h3>
+      <button class="rag-close" onclick="closeRAG()">&times;</button>
+    </div>
+    <div class="rag-modal-body" id="ragBody"></div>
+    <div class="rag-modal-foot">Source: Temenos Transact &middot; FuncTransactGeneric knowledge base</div>
+  </div>
+</div>
+
+<script>
+// ── Static Detail Content (pre-fetched from Temenos RAG / FuncTransactGeneric) ──
+var DETAIL_CONTENT = {
+  bilateral: {
+    title: 'Bilateral lending capabilities',
+    html: '<p class="d-tagline">Unified platform managing bilateral and syndicated loans seamlessly, with flexible transitions at any stage.</p>'
+      // ── Agreement hierarchy flow ──
+      + '<div class="d-flow">'
+      + '<div class="d-flow-step"><div class="d-flow-icon">\u{1F4C4}</div><div class="d-flow-label">Deal</div></div>'
+      + '<div class="d-flow-arrow">\u25B6</div>'
+      + '<div class="d-flow-step"><div class="d-flow-icon">\u{1F3E6}</div><div class="d-flow-label">Facility</div></div>'
+      + '<div class="d-flow-arrow">\u25B6</div>'
+      + '<div class="d-flow-step"><div class="d-flow-icon">\u{1F4B0}</div><div class="d-flow-label">Drawdown</div></div>'
+      + '<div class="d-flow-arrow">\u25B6</div>'
+      + '<div class="d-flow-step"><div class="d-flow-icon">\u{1F504}</div><div class="d-flow-label">Servicing</div></div>'
+      + '<div class="d-flow-arrow">\u25B6</div>'
+      + '<div class="d-flow-step"><div class="d-flow-icon">\u2705</div><div class="d-flow-label">Maturity</div></div>'
+      + '</div>'
+      // ── 6 feature cards ──
+      + '<div class="d-grid">'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F310}</div><h4>Multi-party &amp; currency</h4><p>Multiple borrowers, guarantors and currencies in a single deal</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F4CA}</div><h4>Configurable pricing</h4><p>Fixed, floating, margins, tiered structures, day-count conventions</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F6E1}\uFE0F</div><h4>Real-time limits</h4><p>Exposure tracking across loans, guarantees, treasury with time bands</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F504}</div><h4>Lifecycle management</h4><p>Amendments with immediate, back-dated or forward-dated application</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F4DD}</div><h4>Covenant enforcement</h4><p>Rule-driven with auto-blocking of disbursements if unmet</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u26A1</div><h4>Auto recalculation</h4><p>Cashflows propagate to accounting, risk and reporting instantly</p></div>'
+      + '</div>'
+      // ── Benefit bar ──
+      + '<div class="d-benefit"><div class="d-ben-ic">\u2713</div><p>Single real-time view of exposures with unified bilateral and syndicated lifecycle management</p></div>'
+  },
+  syndicated: {
+    title: 'Syndicated and club loan capabilities',
+    html: '<p class="d-tagline">End-to-end multi-lender loan management with flexible agent and participant roles.</p>'
+      // ── Syndication structure diagram ──
+      + '<div class="d-diagram">'
+      + '<div class="d-entity borrower"><div class="d-ent-ic">\u{1F3E2}</div><div class="d-ent-label">Borrower</div></div>'
+      + '<div class="d-conn">\u2194</div>'
+      + '<div class="d-entity agent"><div class="d-ent-ic">\u{1F3E6}</div><div class="d-ent-label">Agent Bank</div></div>'
+      + '<div class="d-conn">\u2194</div>'
+      + '<div class="d-participants">'
+      + '<div class="d-entity participant"><div class="d-ent-ic">\u{1F465}</div><div class="d-ent-label">Participant A</div></div>'
+      + '<div class="d-entity participant"><div class="d-ent-ic">\u{1F465}</div><div class="d-ent-label">Participant B</div></div>'
+      + '<div class="d-entity participant"><div class="d-ent-ic">\u{1F465}</div><div class="d-ent-label">Participant C</div></div>'
+      + '</div>'
+      + '</div>'
+      // ── 6 capability cards ──
+      + '<div class="d-grid">'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F504}</div><h4>Share transfers</h4><p>Buy and sell participation shares among existing or new lenders</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F4B3}</div><h4>Fee management</h4><p>Commitment, arrangement and agent fees with auto accrual</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F4C8}</div><h4>Pro-rata allocation</h4><p>Interest, fees and repayments split by ownership percentage</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F4B8}</div><h4>Cashflow distribution</h4><p>Automated calculation, skimming and distribution to participants</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F4C8}</div><h4>Secondary trading</h4><p>Memo deals and drawings for new lenders entering syndication</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F50D}</div><h4>Real-time monitoring</h4><p>Exposure and utilization controls with daily accruals</p></div>'
+      + '</div>'
+      // ── Benefit bar ──
+      + '<div class="d-benefit"><div class="d-ben-ic">\u2713</div><p>Transparent, real-time visibility into loan exposures and cashflows across all participants</p></div>'
+  },
+  backoffice: {
+    title: 'Back office automation',
+    html: '<p class="d-tagline">Streamlined processes with STP, real-time accounting and composable product design.</p>'
+      + '<div class="d-grid">'
+      + '<div class="d-card"><div class="d-ic blue">\u26A1</div><h4>Straight-through processing</h4><p>Automated transaction handling, minimal manual intervention</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F4CA}</div><h4>Real-time accounting</h4><p>Instant ledger postings, accruals and balance sheet updates</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F6E1}\uFE0F</div><h4>Covenant monitoring</h4><p>Auto compliance evaluation with funding prevention if unmet</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F4DD}</div><h4>Evidence management</h4><p>Document handling for covenant compliance tracking</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F9E9}</div><h4>Product Builder</h4><p>No-code composable tool for rapid product design</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F465}</div><h4>Role-based workflows</h4><p>Tailored UX with segregation of duties and four-eyes control</p></div>'
+      + '</div>'
+      + '<div class="d-benefit"><div class="d-ben-ic">\u2713</div><p>Accelerated lending processes with reduced errors and stronger compliance</p></div>'
+  },
+  pricing: {
+    title: 'Treasury funding, pricing, and limits',
+    html: '<p class="d-tagline">Precision pricing, automated ratchets and granular limit controls.</p>'
+      + '<div class="d-grid">'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F3E6}</div><h4>Treasury funding</h4><p>Parameterized commitment fees with automated utilisation ratchets</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F4CA}</div><h4>Pricing grids</h4><p>Dynamic margins based on credit rating, LTV, utilisation</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F4C9}</div><h4>Margin ratchets</h4><p>Auto-adjusting fees across deals, facilities and drawings</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F465}</div><h4>Customer limits</h4><p>Per customer, group and product with joint limit support</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F552}</div><h4>Time banding</h4><p>Different limit amounts over distinct periods and review cycles</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F50D}</div><h4>Real-time checks</h4><p>Integrated across loans, LCs, guarantees and treasury</p></div>'
+      + '</div>'
+      + '<div class="d-benefit"><div class="d-ben-ic">\u2713</div><p>Optimized profitability with robust credit control and compliance</p></div>'
+  },
+  covenants: {
+    title: 'Covenant tracking and limit management',
+    html: '<p class="d-tagline">Rule-driven enforcement with real-time monitoring and proactive alerts.</p>'
+      + '<div class="d-grid">'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F4DD}</div><h4>Rule-driven covenants</h4><p>Configurable rules with revaluation frequencies per contract</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F6AB}</div><h4>Auto-blocking</h4><p>Prevents funding and actions when covenants are breached</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F4C2}</div><h4>Evidence management</h4><p>Upload, review and accept or reject compliance evidence</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F4CA}</div><h4>Multi-level limits</h4><p>Customer, group, product and sub-product with joint limits</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F552}</div><h4>Flexible terms</h4><p>Currency-based with temporary limits and time banding</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F514}</div><h4>Alerts</h4><p>Notifications for breaches, reviews, renewals and overdue events</p></div>'
+      + '</div>'
+      + '<div class="d-benefit"><div class="d-ben-ic">\u2713</div><p>Reduced operational risk with timely decision-making and transparent monitoring</p></div>'
+  },
+  platform: {
+    title: 'Deployment and platform',
+    html: '<p class="d-tagline">Flexible deployment with open integration and composable architecture.</p>'
+      + '<div class="d-grid">'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F3E2}</div><h4>On-premises</h4><p>Deploy within own data centers for full control</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u2601\uFE0F</div><h4>Cloud</h4><p>Scalable cloud infrastructure for agility</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F680}</div><h4>Temenos SaaS</h4><p>Fully managed service aligned with regulations</p></div>'
+      + '<div class="d-card"><div class="d-ic blue">\u{1F517}</div><h4>Open APIs</h4><p>Seamless real-time connectivity with existing systems</p></div>'
+      + '<div class="d-card"><div class="d-ic violet">\u{1F6D2}</div><h4>Exchange marketplace</h4><p>Pre-integrated partner apps and extensions</p></div>'
+      + '<div class="d-card"><div class="d-ic green">\u{1F9E9}</div><h4>Composable architecture</h4><p>Reusable components, minimal coding required</p></div>'
+      + '</div>'
+      + '<div class="d-benefit"><div class="d-ben-ic">\u2713</div><p>Scalable, future-proof platform accelerating innovation and integration</p></div>'
+  }
+};
+
+function showDetail(topic) {
+  var content = DETAIL_CONTENT[topic];
+  if (!content) return;
+  var overlay = document.getElementById('ragOverlay');
+  var body = document.getElementById('ragBody');
+  var titleEl = document.getElementById('ragTitle');
+  titleEl.textContent = content.title;
+  body.innerHTML = content.html;
+  overlay.classList.add('open');
+}
+
+function closeRAG() {
+  document.getElementById('ragOverlay').classList.remove('open');
+}
+
+// Close on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeRAG();
+});
+</script>
+
+<script>
+(function() {
+  const total = 10;
+  let current = 0;
+  let animating = false;
+
+  const slides = document.querySelectorAll('.slide');
+  const nodes = document.querySelectorAll('.journey-node');
+  const connectors = document.querySelectorAll('.journey-connector');
+  const counter = document.getElementById('stepCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  // Expose current slide index globally for PDF generation
+  window.getCurrentSlide = function() { return current; };
+
+  function update(from, to) {
+    if (to < 0 || to >= total || animating) return;
+    animating = true;
+    const direction = to > from ? 1 : -1;
+
+    // outgoing slide
+    slides[from].classList.remove('active');
+    slides[from].classList.add(direction > 0 ? 'exit-left' : '');
+    slides[from].style.transform = direction > 0 ? 'translateX(-40px)' : 'translateX(40px)';
+    slides[from].style.opacity = '0';
+
+    // incoming slide
+    slides[to].style.transform = direction > 0 ? 'translateX(40px)' : 'translateX(-40px)';
+    slides[to].style.opacity = '0';
+    slides[to].classList.remove('exit-left');
+
+    // force reflow
+    void slides[to].offsetWidth;
+
+    slides[to].classList.add('active');
+    slides[to].style.transform = '';
+    slides[to].style.opacity = '';
+
+    // reset scroll on incoming slide
+    slides[to].scrollTop = 0;
+
+    // journey bar
+    nodes.forEach((n, i) => {
+      n.classList.remove('active', 'visited');
+      if (i === to) n.classList.add('active');
+      else if (i < to) n.classList.add('visited');
+    });
+    connectors.forEach((c, i) => {
+      c.classList.toggle('done', i < to);
+    });
+
+    // counter
+    counter.textContent = (to + 1) + ' / ' + total;
+
+    // arrows
+    prevBtn.disabled = to === 0;
+    nextBtn.disabled = to === total - 1;
+
+    current = to;
+    setTimeout(() => { animating = false; }, 460);
+  }
+
+  window.go = function(dir) { update(current, current + dir); };
+  window.goTo = function(i) { update(current, i); };
+
+  // Keyboard
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
+  });
+
+  // Customer tabs
+  window.showCustomer = function(idx) {
+    document.querySelectorAll('.ctab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    document.querySelectorAll('.customer-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  };
+
+  // Initial state
+  prevBtn.disabled = true;
+})();
+
+// ── PDF Generation ──
+async function downloadPDF() {
+  const btn = document.getElementById('pdfDownloadBtn');
+  const originalText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="pdf-icon">&#8635;</span> Generating PDF...';
+
+  try {
+    const { jsPDF } = window.jspdf;
+    
+    // Use landscape orientation with 16:9 aspect ratio (common presentation format)
+    // A4 landscape: 297mm x 210mm (1.41:1) or custom 16:9: 297mm x 167mm
+    // Using A4 landscape for standard compatibility
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length - 1; // Exclude finish slide
+    const currentSlideIndex = window.getCurrentSlide ? window.getCurrentSlide() : 9;
+    const viewport = document.getElementById('viewport');
+    
+    // Store original states
+    const originalStates = [];
+    slides.forEach((slide, idx) => {
+      originalStates[idx] = {
+        position: slide.style.position || '',
+        opacity: slide.style.opacity || '',
+        transform: slide.style.transform || '',
+        display: slide.style.display || '',
+        zIndex: slide.style.zIndex || '',
+        classList: Array.from(slide.classList)
+      };
+    });
+
+    // Hide navigation elements temporarily
+    const navElements = document.querySelectorAll('.nav-arrow, .journey-bar, .topbar');
+    const navOriginalStates = [];
+    navElements.forEach((el, idx) => {
+      navOriginalStates[idx] = el.style.display;
+      el.style.display = 'none';
+    });
+
+    for (let i = 0; i < totalSlides; i++) {
+      const slide = slides[i];
+      const slideInner = slide.querySelector('.slide-inner');
+      
+      if (!slideInner) continue;
+
+      // Hide all slides first
+      slides.forEach(s => {
+        s.style.display = 'none';
+        s.classList.remove('active');
+      });
+
+      // Show current slide for capture
+      slide.style.position = 'relative';
+      slide.style.display = 'flex';
+      slide.style.opacity = '1';
+      slide.style.transform = 'none';
+      slide.style.zIndex = '1000';
+      slide.classList.add('active');
+      
+      // Ensure viewport is visible
+      viewport.style.overflow = 'visible';
+      
+      // Wait for fonts, images, and layout to stabilize
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Capture slide as image with higher quality for landscape
+      const canvas = await html2canvas(slideInner, {
+        backgroundColor: '#ffffff',
+        scale: 2.5, // Higher scale for better quality in landscape
+        logging: false,
+        useCORS: true,
+        allowTaint: false,
+        windowWidth: slideInner.scrollWidth,
+        windowHeight: slideInner.scrollHeight
+      });
+
+      const imgData = canvas.toDataURL('image/png', 0.95);
+      
+      // Calculate dimensions for landscape A4 (297mm x 210mm)
+      const pageWidth = pdf.internal.pageSize.width;  // 297mm in landscape
+      const pageHeight = pdf.internal.pageSize.height; // 210mm in landscape
+      
+      // Fit image to page maintaining aspect ratio
+      const imgAspectRatio = canvas.width / canvas.height;
+      const pageAspectRatio = pageWidth / pageHeight;
+      
+      let imgWidth, imgHeight;
+      if (imgAspectRatio > pageAspectRatio) {
+        // Image is wider - fit to width
+        imgWidth = pageWidth;
+        imgHeight = pageWidth / imgAspectRatio;
+      } else {
+        // Image is taller - fit to height
+        imgHeight = pageHeight;
+        imgWidth = pageHeight * imgAspectRatio;
+      }
+      
+      // Add new page if not first slide
+      if (i > 0) {
+        pdf.addPage();
+      }
+      
+      // Center image on page
+      const xPos = (pageWidth - imgWidth) / 2;
+      const yPos = (pageHeight - imgHeight) / 2;
+      pdf.addImage(imgData, 'PNG', xPos, yPos, imgWidth, imgHeight);
+    }
+
+    // Restore viewport overflow
+    viewport.style.overflow = '';
+
+    // Restore navigation elements
+    navElements.forEach((el, idx) => {
+      el.style.display = navOriginalStates[idx] || '';
+    });
+    
+    // Restore original slide states
+    slides.forEach((slide, idx) => {
+      const original = originalStates[idx];
+      if (original) {
+        slide.style.position = original.position || 'absolute';
+        slide.style.opacity = original.opacity || '';
+        slide.style.transform = original.transform || '';
+        slide.style.display = original.display || '';
+        slide.style.zIndex = original.zIndex || '';
+        
+        // Restore classes
+        slide.classList.remove('active');
+        original.classList.forEach(cls => slide.classList.add(cls));
+      }
+    });
+
+    // Restore current slide visibility
+    if (currentSlideIndex >= 0 && currentSlideIndex < slides.length) {
+      slides[currentSlideIndex].style.display = 'flex';
+      slides[currentSlideIndex].classList.add('active');
+    }
+
+    // Save PDF
+    const fileName = 'Temenos_Corporate_Commercial_Lending_' + new Date().toISOString().split('T')[0] + '.pdf';
+    pdf.save(fileName);
+
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  } catch (error) {
+    console.error('Error generating PDF:', error);
+    alert('Error generating PDF. Please try again.');
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+    
+    // Restore navigation elements in case of error
+    const navElements = document.querySelectorAll('.nav-arrow, .journey-bar, .topbar');
+    navElements.forEach((el, idx) => {
+      el.style.display = '';
+    });
+    
+    // Restore viewport
+    const viewport = document.getElementById('viewport');
+    if (viewport) viewport.style.overflow = '';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+/**
+  Palette
+ */
+/**
+ * Version: 2024.0.0-SNAPSHOT
+ * GIT_COMMIT_ID: db1b30209231608e5cecf2fde623be4216657db7
+ */
+/* vietnamese */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32KxfXBiAJpp_c.woff2) format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32KxfXBiEJpp_c.woff2) format("woff2");
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32KxfXBi8Jpg.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K0nXBiAJpp_c.woff2) format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K0nXBiEJpp_c.woff2) format("woff2");
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K0nXBi8Jpg.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K3vXBiAJpp_c.woff2) format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K3vXBiEJpp_c.woff2) format("woff2");
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/worksans/v18/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K3vXBi8Jpg.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* fallback */
+@font-face {
+  font-family: "Material Icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(https://fonts.gstatic.com/s/materialicons/v67/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format("woff2");
+}
+/* fallback */
+@font-face {
+  font-family: "Material Icons Outlined";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(https://fonts.gstatic.com/s/materialiconsoutlined/v90/gok-H7zzDkdnRel8-DQ6KAXJ69wP1tGnf4ZGhUce.woff2) format("woff2");
+}
+/* Theme variables */
+:root {
+  --uwc-temenos-darkest: #2C3361;
+  --uwc-temenos-dark: #293276;
+  --uwc-temenos-primary: #4A5798;
+  --uwc-temenos-light: #C9D9F2;
+  --uwc-temenos-lightest: #EBF3FF;
+  --uwc-grey-darkest: #000;
+  --uwc-grey-dark: #3b3b3b;
+  --uwc-grey-primary: #757575;
+  --uwc-grey-light: #e5e5e5;
+  --uwc-grey-lightest: #f2f2f2;
+  --uwc-grey-0: #000000;
+  --uwc-grey-1: #ffffff;
+  --uwc-status-success-darkest: #494911;
+  --uwc-status-success-dark: #5B5B15;
+  --uwc-status-success-primary: #707016;
+  --uwc-status-success-light: #DDDD93;
+  --uwc-status-success-lightest: #F3F3D8;
+  --uwc-status-warn-darkest: #523000;
+  --uwc-status-warn-dark: #995C00;
+  --uwc-status-warn-primary: #CC7E0B;
+  --uwc-status-warn-light: #FFEACC;
+  --uwc-status-warn-lightest: #FFF9F2;
+  --uwc-status-error-darkest: #541212;
+  --uwc-status-error-dark: #932020;
+  --uwc-status-error-primary: #d22d2d;
+  --uwc-status-error-light: #f6d5d5;
+  --uwc-status-error-lightest: #fcf4f4;
+  --uwc-status-neutral-darkest: #2C3361;
+  --uwc-status-neutral-dark: #293276;
+  --uwc-status-neutral-primary: #4A5798;
+  --uwc-status-neutral-light: #C9D9F2;
+  --uwc-status-neutral-lightest: #EBF3FF;
+  --uwc-font-family: Work Sans, sans-serif;
+  --uwc-font-size: 16px;
+  --uwc-breakpoint-xs: 0;
+  --uwc-breakpoint-sm: 600px;
+  --uwc-breakpoint-md: 960px;
+  --uwc-breakpoint-lg: 1280px;
+  --uwc-breakpoint-xl: 1920px;
+  --uwc-field-gutter-padding: 0 1.25rem 0.625rem 0;
+  --uwc-spacing-margin-bottom: 1.25rem;
+  --uwc-icon-font: Material Icons Outlined;
+  --uwc-z-index-overlay: 1000;
+  font-family: var(--uwc-font-family);
+  font-size: var(--uwc-font-size);
+  --mdc-icon-font: var(--uwc-icon-font, Material Icons Outlined);
+}
+
+:root {
+  --uwc-legacy-helper-text: y;
+  --uwc-scrollbar-color: var(--uwc-temenos-darkest);
+  --sl-color-black: #000;
+  --sl-color-gray-900: #111827;
+  --sl-color-white: #fff;
+  --sl-font-mono: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  --sl-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --sl-font-serif: Georgia, "Times New Roman", serif;
+  --sl-font-size-xx-small: 0.625rem;
+  --sl-font-size-x-small: 0.75rem;
+  --sl-font-size-small: 0.875rem;
+  --sl-font-size-medium: 1rem;
+  --sl-font-size-large: 1.25rem;
+  --sl-font-size-x-large: 1.5rem;
+  --sl-font-size-xx-large: 2.25rem;
+  --sl-font-size-xxx-large: 3rem;
+  --sl-font-size-xxxx-large: 4.5rem;
+  --sl-tooltip-background-color: var(--sl-color-gray-900);
+  --sl-tooltip-color: var(--sl-color-white);
+  --sl-border-radius-medium: 0.25rem;
+  --sl-spacing-xxx-small: 0.125rem;
+  --sl-spacing-xx-small: 0.25rem;
+  --sl-spacing-x-small: 0.5rem;
+  --sl-spacing-small: 0.75rem;
+  --sl-spacing-medium: 1rem;
+  --sl-spacing-large: 1.25rem;
+  --sl-spacing-x-large: 1.75rem;
+  --sl-spacing-xx-large: 2.25rem;
+  --sl-spacing-xxx-large: 3rem;
+  --sl-spacing-xxxx-large: 4.5rem;
+  --sl-line-height-dense: 1.4;
+  --sl-line-height-normal: 1.8;
+  --sl-line-height-loose: 2.2;
+  --sl-tooltip-border-radius: var(--sl-border-radius-medium);
+  --sl-tooltip-font-family: var(--sl-font-sans);
+  --sl-tooltip-font-weight: var(--sl-font-weight-normal);
+  --sl-tooltip-font-size: var(--sl-font-size-small);
+  --sl-tooltip-line-height: var(--sl-line-height-medium);
+  --sl-tooltip-padding: var(--sl-spacing-xx-small) var(--sl-spacing-x-small);
+  --sl-tooltip-arrow-size: 5px;
+  --sl-tooltip-arrow-start-end-offset: 8px;
+  --sl-z-index-tooltip: 1000;
+}
+
+html.uux-dark {
+  --uwc-temenos-darkest: #E2E5F7;
+  --uwc-temenos-dark: #C4CBEF;
+  --uwc-temenos-primary: #A7B2E6;
+  --uwc-temenos-light: #3C3F51;
+  --uwc-temenos-lightest: #272932;
+  --uwc-grey-darkest: #EBEBEB;
+  --uwc-grey-dark: #e5e5e5;
+  --uwc-grey-primary: #BDBDBD;
+  --uwc-grey-light: #4a4a4a;
+  --uwc-grey-lightest: #1a1a1a;
+  --uwc-grey-0: #fff;
+  --uwc-grey-1: #000;
+  --uwc-status-success-darkest: #E8F2C4;
+  --uwc-status-success-dark: #D1E589;
+  --uwc-status-success-primary: #B3D43B;
+  --uwc-status-success-light: #526022;
+  --uwc-status-success-lightest: #32391A;
+  --uwc-status-warn-darkest: #F7ECD8;
+  --uwc-status-warn-dark: #EFDAB2;
+  --uwc-status-warn-primary: #E5C17E;
+  --uwc-status-warn-light: #D5992A;
+  --uwc-status-warn-lightest: #3C3528;
+  --uwc-status-error-darkest: #FCF4F4;
+  --uwc-status-error-dark: #EFABAA;
+  --uwc-status-error-primary: #E57372;
+  --uwc-status-error-light: #663938;
+  --uwc-status-error-lightest: #3C2525;
+  --uwc-red-lightest: var(--uwc-status-error-lightest);
+  --uwc-red-light: var(--uwc-status-error-light);
+  --uwc-text-color: #c8c8c8;
+  --uwc-disabled: #999;
+  --uwc-scrollbar-color: var(--uwc-temenos-primary, #c7c703);
+  --uwc-error-summary-bg: var(--uwc-temenos-lightest);
+  --uwc-error-summary-bg-hover: var(--uwc-grey-lightest);
+  --uwc-navigation-rail-background-color: var(--uwc-temenos-lightest);
+  --uwc-navigation-rail-button-color-focus: var(--uwc-temenos-light);
+  --uwc-navigation-rail-button-border-color-hover: var(--uwc-temenos-light);
+  --uwc-navigation-rail-button-border-color-focus: var(--uwc-temenos-light);
+  --uwc-card-background-color: var(--uwc-grey-lightest);
+  --uwc-card-border-color: var(--uwc-temenos-primary);
+  --uwc-card-heading-text-color: var(--uwc-temenos-primary);
+  --mdc-theme-surface: var(--uwc-temenos-lightest);
+  --uwc-card-divider-color: var(--uwc-temenos-primary);
+  --uwc-datepicker-bg-color: var(--uwc-temenos-lightest);
+  --uwc-date-calendar-header-background-color: var(--uwc-temenos-light);
+  --uwc-datepicker-weekday-color: var(--uwc-temenos-light);
+  --uwc-datepicker-focused-day-color: var(--uwc-temenos-lightest);
+  --uwc-datepicker-color: var(--uwc-temenos-dark);
+  --uwc-datepicker-disabled-day-color: var(--uwc-disabled);
+  --uwc-flex-table-header-cell-text-color: var(--uwc-temenos-primary);
+  --uwc-flex-table-cell-textcolor: var(--uwc-temenos-primary);
+  --uwc-flex-table-bg-color: var(--uwc-temenos-lightest);
+  --uwc-flex-table-background-color: var(--uwc-temenos-lightest);
+  --uwc-flex-table-cell-textcolor: var(--uwc-temenos-primary);
+  --uwc-flex-tbody-shadow: 0 0 0px 1px var(--uwc-temenos-primary);
+  --uwc-flex-table-grid-lines-color: var(--uwc-temenos-primary);
+  --uwc-button-outlined-background-color: var(--uwc-grey-lightest);
+  --uwc-button-outlined-hover-background-color: var(--uwc-temenos-lightest);
+  --uwc-button-outlined-bg-color: var(--uwc-grey-lightest);
+  --uwc-button-cta-background-color-hover: var(--uwc-temenos-darkest);
+  --uwc-submenu-button-icon-color: var(--uwc-temenos-darkest);
+  --uwc-on-primary: var(--uwc-temenos-lightest);
+  --mdc-checkbox-unchecked-color: var(--uwc-temenos-primary);
+  --mdc-checkbox-ink-color: var(--uwc-temenos-light);
+  --uwc-text-field-fill-hover-error-color: var(--uwc-temenos-lightest);
+  --uwc-text-field-bg-color: var(--uwc-temenos-lightest);
+  --uwc-text-field-bg-color-hover: var(--uwc-temenos-light);
+  --uwc-text-field-ink-color: var(--uwc-temenos-dark);
+  --uwc-text-field-ink-focus-color: var(--uwc-temenos-dark);
+  --uwc-text-field-label-ink-color: var(--uwc-temenos-dark);
+  --uwc-text-field-fill-color: var(--uwc-temenos-lightest);
+  --uwc-text-field-fill-hover-color: var(--uwc-temenos-lightest);
+  --mdc-text-field-label-ink-color: var(--uwc-temenos-dark);
+  --mdc-text-field-ink-color: var(--uwc-temenos-dark);
+  --uwc-combo-option-hover: var(--uwc-grey-lightest);
+  --uwc-combo-option-selected: var(--uwc-temenos-lightest);
+  --uwc-combo-option-selected-hover: var(--uwc-grey-lightest);
+  --uwc-select-ink-color: var(--uwc-temenos-dark);
+  --uwc-select-ink-focus-color: var(--uwc-temenos-dark);
+  --uwc-select-label-ink-color: var(--uwc-temenos-dark);
+  --uwc-select-fill-focus-color: var(--uwc-temenos-lightest);
+  --uwc-readonly-label-color: var(--uwc-temenos-dark);
+  --uwc-readonly-label-bg-color: transparent;
+  --uwc-form-field-label-ink-color: var(--uwc-temenos-dark);
+  --search-bar-bg: var(--uwc-temenos-lightest);
+  --uwc-chip-background-color: var(--uwc-temenos-lightest);
+  --uwc-badge-text-color: var(--uwc-temenos-lightest);
+  --uwc-expansion-panel-background-color: var(--uwc-temenos-lightest);
+  --uwc-chart-bg: var(--uwc-temenos-lightest);
+  --uwc-chart-fg: var(--uwc-temenos-primary);
+  --uwc-icon-color: var(--uwc-temenos-primary);
+  --mdc-theme-text-secondary-on-background: var(--uwc-temenos-primary);
+  --uwc-dialog-shadow-rgb: 99, 112, 166;
+  --uwc-elevation-shadow-rgb: 99, 112, 166;
+  --sl-color-white: var(--uwc-grey-1);
+  --ifm-color-gray-700: var(--uwc-grey-1);
+  --ifm-color-emphasis-700: var(--uwc-temenos-primary);
+  --uwc-status-error-dark: var(--uwc-grey-primary);
+  --uwc-datepicker-weekday-color: var(--uwc-temenos-primary);
+}
+html.uux-dark body {
+  background: var(--uwc-grey-1);
+  color: var(--uwc-text-color);
+}
+html.uux-dark uwc-button-toggle {
+  --uwc-chip-text-color-active: var(--uwc-grey-0);
+  --uwc-chip-text-color-focused: var(--uwc-temenos-lightest);
+}
+html.uux-dark uwc-notifications-panel {
+  --uwc-temenos-primary: var(--uwc-temenos-dark);
+}
+html.uux-dark uwc-icon-button {
+  --uwc-button-icon-color: var(--uwc-temenos-dark);
+}
+html.uux-dark uwc-tab uwc-icon-button {
+  --uwc-button-icon-color: var(--uwc-temenos-primary);
+}
+html.uux-dark uwc-badge {
+  --uwc-badge-text-color: var(--uwc-temenos-lightest);
+}
+html.uux-dark uwc-badge[color=temenos-light] {
+  --uwc-badge-text-color: var(--uwc-temenos-darkest);
+}
+html.uux-dark uwc-flex-table {
+  --uwc-text-color: auto;
+}
+html.uux-dark .container {
+  color: var(--uwc-temenos-primary);
+}
+html.uux-dark .demoPreview_src-components-ComponentDemo- {
+  background-color: var(--uwc-grey-1);
+}
+html.uux-dark .configuration_src-components-ComponentDemo- {
+  background-color: var(--uwc-grey-1);
+}
+html.uux-dark .table-header,
+html.uux-dark div.header {
+  background-color: var(--uwc-grey-lightest);
+}
+
+* {
+  /*firefox scrollbar settings */
+  scrollbar-width: thin;
+  scrollbar-color: var(--uwc-scrollbar-color);
+}
+
+/*webkit scrollbar settings */
+::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 8px;
+  height: 8px;
+  background-color: transparent;
+  border-radius: 100px;
+  -webkit-border-radius: 100px;
+}
+
+::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
+  border-radius: 10px;
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--uwc-scrollbar-color);
+  border-radius: 100px;
+  -webkit-border-radius: 100px;
+  height: 60px;
+}
